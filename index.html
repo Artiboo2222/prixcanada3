@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculateur de prix (CAD)</title>
+  <style>
+    :root { --brand:#0d6efd; --ink:#111; --muted:#666; }
+    body { font-family: Inter, Arial, sans-serif; margin:0; padding:20px; background:#fff; color:var(--ink); }
+    .wrap { max-width:560px; margin:auto; }
+    label { font-weight:600; }
+    .track { position:relative; padding:26px 0 10px; }
+    input[type=range]{ width:100%; appearance:none; height:6px; border-radius:999px; background:#e6e6e6; outline:0; }
+    input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:18px; height:18px; border-radius:50%;
+      background:var(--brand); border:none; box-shadow:0 0 0 2px #fff; cursor:pointer }
+    input[type=range]::-moz-range-thumb{ width:18px; height:18px; border-radius:50%; background:var(--brand); border:none; cursor:pointer }
+    .bubble{ position:absolute; top:0; transform:translateX(-50%); background:#111; color:#fff; padding:4px 8px; border-radius:6px; font-size:12px; white-space:nowrap }
+    .ends{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted); }
+    .price{ margin:16px 0 0; font-size:20px }
+    .price strong{ font-weight:800 }
+    .interval{ margin-top:8px; font-size:14px; color:#333; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <label for="qty">Nombre d’images</label>
+    <div class="track">
+      <input id="qty" type="range" min="24" max="200" step="1" value="24">
+      <span id="bubble" class="bubble">24 pièces</span>
+    </div>
+    <div class="ends"><span>24 pièces</span><span>200 pièces</span></div>
+    <p class="interval" id="intervalText"></p>
+    <p class="price">Prix total : <strong><span id="price">C$0</span></strong></p>
+  </div>
+
+  <script>
+    // --- Intervalles et prix fixes (CAD $) ---
+    const TIERS = [
+      { min: 24,  max: 24,  price: 189 },
+      { min: 25,  max: 35,  price: 239 },
+      { min: 36,  max: 45,  price: 279 },
+      { min: 46,  max: 55,  price: 319 },
+      { min: 56,  max: 65,  price: 359 },
+      { min: 66,  max: 75,  price: 399 },
+      { min: 76,  max: 85,  price: 439 },
+      { min: 86,  max: 95,  price: 479 },
+      { min: 96,  max: 105, price: 519 },
+      { min: 106, max: 115, price: 559 },
+      { min: 116, max: 125, price: 599 },
+      { min: 126, max: 135, price: 639 },
+      { min: 136, max: 145, price: 679 },
+      { min: 146, max: 155, price: 719 },
+      { min: 156, max: 165, price: 759 },
+      { min: 166, max: 175, price: 799 },
+      { min: 176, max: 185, price: 839 },
+      { min: 186, max: 195, price: 879 },
+      { min: 196, max: 200, price: 919 }
+    ];
+
+    const slider = document.getElementById('qty');
+    const bubble = document.getElementById('bubble');
+    const priceEl = document.getElementById('price');
+    const intervalText = document.getElementById('intervalText');
+
+    function getTier(q){
+      return TIERS.find(t => q >= t.min && q <= t.max) || TIERS[TIERS.length-1];
+    }
+
+    function update(){
+      const min = +slider.min, max = +slider.max, val = +slider.value;
+      const pct = (val - min) / (max - min) * 100;
+      bubble.style.left = pct + '%';
+      bubble.textContent = val + ' pièces';
+
+      const tier = getTier(val);
+      priceEl.textContent = 'C$' + tier.price;
+
+      if(tier.min === tier.max){
+        intervalText.textContent = `Intervalle : ${tier.min} pièces`;
+      } else {
+        intervalText.textContent = `Intervalle : ${tier.min}–${tier.max} pièces`;
+      }
+    }
+
+    slider.addEventListener('input', update);
+    window.addEventListener('resize', update);
+    update();
+  </script>
+</body>
+</html>
